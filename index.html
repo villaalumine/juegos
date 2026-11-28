@@ -53,6 +53,15 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tools button{flex:1 1 auto;border:0;background:var(--soft);border-radius:10px;min-height:42px;padding:0 12px;font-weight:500;font-size:15px}
 .tools button.pri{background:var(--or);color:#fff}
+.pick{width:100%;max-width:560px;margin:0 auto;padding:18px 12px 28px;display:grid;gap:10px}
+.pick h3{margin:2px 0 0;font-size:26px;line-height:1.1}
+.pick>p{margin:0 0 6px;color:var(--mut)}
+.th{display:flex;align-items:center;gap:14px;border:0;background:var(--soft);border-radius:14px;padding:12px 14px;text-align:left;min-height:68px}
+.th:hover{outline:2px solid var(--or)}.th:focus-visible{outline:3px solid var(--or)}
+.th .sw{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;flex:none}
+.th b{display:block;font-size:17px;line-height:1.25}.th small{display:block;color:var(--mut);font-size:14px}
+.tbtn{border:0;background:var(--or2);color:var(--or);border-radius:99px;padding:0 14px;font-weight:600;font-size:14px;min-height:36px;white-space:nowrap}
+.top h2 small{font-weight:500;color:var(--mut);font-size:15px}
 .msg{min-height:22px;font-size:15px;color:var(--mut);text-align:center}
 /* grillas */
 .grid{display:grid;gap:0;margin:0 auto;border:2px solid var(--line);background:var(--line);width:max-content;touch-action:manipulation;user-select:none}
@@ -152,7 +161,8 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 </section>
 
 <section class="view" id="v-crucigrama" hidden>
-  <div class="top"><button class="back" data-go="home">‹ Juegos</button><h2>Crucigrama</h2><span class="timer" data-timer></span></div>
+  <div class="top"><button class="back" data-go="home">‹ Juegos</button><h2>Crucigrama <small data-thname></small></h2><span class="timer" data-timer></span><button class="tbtn" data-pickopen>Tema</button></div>
+  <div class="pick" data-pick hidden></div>
   <div class="wrap">
     <div class="bar"><button data-nav="-1" aria-label="Pista anterior">‹</button><p id="bar-c"></p><button data-nav="1" aria-label="Pista siguiente">›</button></div>
     <div class="grid" id="g-c"></div>
@@ -164,7 +174,8 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 </section>
 
 <section class="view" id="v-autodefinido" hidden>
-  <div class="top"><button class="back" data-go="home">‹ Juegos</button><h2>Autodefinido</h2><span class="timer" data-timer></span></div>
+  <div class="top"><button class="back" data-go="home">‹ Juegos</button><h2>Autodefinido <small data-thname></small></h2><span class="timer" data-timer></span><button class="tbtn" data-pickopen>Tema</button></div>
+  <div class="pick" data-pick hidden></div>
   <div class="wrap">
     <div class="bar"><button data-nav="-1" aria-label="Pista anterior">‹</button><p id="bar-a"></p><button data-nav="1" aria-label="Pista siguiente">›</button></div>
     <div class="grid" id="g-a"></div>
@@ -175,7 +186,8 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 </section>
 
 <section class="view" id="v-sopa" hidden>
-  <div class="top"><button class="back" data-go="home">‹ Juegos</button><h2>Sopa de letras</h2><span class="timer" data-timer></span></div>
+  <div class="top"><button class="back" data-go="home">‹ Juegos</button><h2>Sopa de letras <small data-thname></small></h2><span class="timer" data-timer></span><button class="tbtn" data-pickopen>Tema</button></div>
+  <div class="pick" data-pick hidden></div>
   <div class="wrap">
     <p class="theme" id="s-theme"></p>
     <div class="words" id="s-words"></div>
@@ -186,7 +198,8 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 </section>
 
 <section class="view" id="v-palabra" hidden>
-  <div class="top"><button class="back" data-go="home">‹ Juegos</button><h2 id="p-title">Palabra del día</h2></div>
+  <div class="top"><button class="back" data-go="home">‹ Juegos</button><h2><span id="p-title">Palabra del día</span> <small data-thname></small></h2><button class="tbtn" data-pickopen>Tema</button></div>
+  <div class="pick" data-pick hidden></div>
   <div class="wrap">
     <div class="wg" id="p-grid"></div>
     <div class="msg" id="m-p"></div>
@@ -530,7 +543,7 @@ const BANK=[];{const seen=new Set();for(const l of RAW.trim().split('\n')){const
 const rngOf=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const shuffle=(arr,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-function genGrid(size,target,auto,r){
+function genGrid(size,target,auto,r,bank=BANK){
   let best=null;
   for(let t=0;t<(auto?60:30);t++){
     const L=Array.from({length:size},()=>Array(size).fill(''));
@@ -555,8 +568,8 @@ function genGrid(size,target,auto,r){
       return cross===n?-1:cross;
     };
     const put=(b,y,x,d)=>{const dy=d,dx=1-d;for(let i=0;i<b.w.length;i++)L[y+dy*i][x+dx*i]=b.w[i];if(auto)K[y-dy][x-dx]=true;placed.push({w:b.w,clue:b.c,y,x,d});used.add(b.w)};
-    const pool=shuffle(BANK.filter(b=>b.w.length<=size-(auto?1:0)),r);
-    const first=pool.find(b=>b.w.length>=5&&b.w.length<=size-2);
+    const pool=shuffle(bank.filter(b=>b.w.length<=size-(auto?1:0)),r);
+    const first=pool.find(b=>b.w.length>=5&&b.w.length<=size-2)||pool[0];
     const fd=r()<.5?0:1,off=Math.max(auto?1:0,Math.floor((size-first.w.length)/2)),mid=Math.floor(size/2);
     fd?put(first,off,mid,1):put(first,mid,off,0);
     for(let pass=0;pass<3&&placed.length<target;pass++){
@@ -586,6 +599,224 @@ function genGrid(size,target,auto,r){
   return {rows,cols,cells,words};
 }
 /*ENDGEN*/
+
+const parseBank=t=>{const out=[],seen=new Set();for(const l of t.trim().split('\n')){const i=l.indexOf('|');const w=l.slice(0,i).trim(),c=l.slice(i+1).trim();if(w.length>=3&&!seen.has(w)){seen.add(w);out.push({w,c})}}return out};
+const BYW=Object.fromEntries(BANK.map(b=>[b.w,b]));
+const TH={clasico:BANK,
+friends:parseBank(`RACHEL|Trabaja en moda; el gran amor de Ross
+ROSS|Paleontólogo del grupo
+MONICA|Chef obsesiva del orden
+CHANDLER|El sarcástico que se casa con Monica
+JOEY|Actor que no comparte la comida
+PHOEBE|Canta sobre un gato con olor
+GUNTHER|Mozo rubio del Central Perk
+JANICE|Novia de Chandler de risa inolvidable
+EMMA|Hija de Ross y Rachel
+BEN|Primer hijo de Ross
+CAROL|Primera esposa de Ross
+SUSAN|Pareja de Carol
+MIKE|Pianista que se casa con Phoebe
+RICHARD|Oftalmólogo, ex de Monica
+URSULA|Gemela de Phoebe
+ESTELLE|Agente de Joey
+MARCEL|El mono de Ross
+HUGSY|Pingüino de peluche de Joey
+CAFE|El Central Perk es uno
+SOFA|El naranja del Central Perk
+PIVOT|Lo grita Ross subiendo el sillón (en inglés)
+TRIFLE|Postre de Rachel que salió con carne
+MANHATTAN|Barrio donde viven
+LONDRES|Ciudad de la boda de Ross y Emily
+EMILY|Inglesa que se casa con Ross
+VEGAS|Ciudad de la boda de Ross y Rachel
+DINOSAURIO|Pasión de Ross
+GUITARRA|Instrumento de Phoebe
+POLLO|Mascota de Joey y Chandler, con el pato
+PATO|Mascota de Joey y Chandler, con el pollo
+TAXI|El de Phoebe es amarillo
+MASAJISTA|Oficio de Phoebe
+CHEF|Oficio de Monica
+ACTOR|Oficio de Joey
+MODA|Rubro de Rachel
+PAOLO|Italiano, novio de Rachel
+TAG|Asistente joven de Rachel
+JILL|Hermana menor de Rachel
+AMY|Otra hermana de Rachel
+FRANK|Hermano de Phoebe
+VECINO|El desnudo de enfrente
+RAMORAY|Apellido del médico que actúa Joey
+BING|Apellido de Chandler
+GELLER|Apellido de Ross y Monica
+GREEN|Apellido de Rachel
+BUFFAY|Apellido de Phoebe
+TRIBBIANI|Apellido de Joey
+PAVO|Monica se lo pone en la cabeza
+LANGOSTA|Según Phoebe, Rachel es la de Ross
+UNAGI|Estado de alerta según Ross
+AMIGOS|Así se llama la serie en castellano`),
+makeup:parseBank(`LABIAL|Color para los labios
+RIMEL|Máscara de pestañas
+BASE|Unifica el tono de la piel
+RUBOR|Color en las mejillas
+CORRECTOR|Tapa las ojeras
+DELINEADOR|Traza la línea del ojo
+SOMBRA|Color en el párpado
+POLVO|Sella el maquillaje
+BROCHA|Pincel grande
+ESPONJA|Para difuminar la base
+PESTAÑAS|Se arquean y se alargan
+CEJAS|Se perfilan con lápiz
+SERUM|Concentrado de activos
+CREMA|Hidrata la piel
+TONICO|Se usa después de limpiar
+LIMPIEZA|Primer paso de la rutina
+PROTECTOR|Cuida del sol
+MASCARILLA|Se deja actuar unos minutos
+EXFOLIANTE|Quita células muertas
+RETINOL|Derivado de la vitamina A
+COLAGENO|Proteína de la firmeza
+ACNE|Granitos en la piel
+POROS|Pequeñas aberturas de la piel
+OJERAS|Sombras debajo de los ojos
+ARRUGAS|Líneas de expresión
+HIDRATAR|Darle agua a la piel
+GLOSS|Brillo labial
+ILUMINADOR|Da luz a los pómulos
+CONTORNO|Esculpe el rostro
+PRIMER|Prebase del maquillaje
+ESMALTE|Pinta las uñas
+UÑAS|Se pintan con esmalte
+PERFUME|Fragancia
+ESPEJO|Para maquillarse
+NIACINAMIDA|Vitamina B3 de la rutina
+ALOE|Planta que calma la piel
+ROSTRO|Cara
+PIEL|El órgano más grande
+GLITTER|Purpurina
+DIFUMINAR|Suavizar los bordes
+BRILLO|Lo que da el gloss
+MATE|Acabado sin brillo
+VITAMINA|La C ilumina la piel
+SPF|Sigla del factor de protección solar
+PINZA|Para depilar las cejas
+LASHES|Pestañas, en inglés`),
+disney:parseBank(`MICKEY|El ratón más famoso
+MINNIE|Novia de Mickey
+DONALD|Pato gruñón
+GOOFY|Perro alto amigo de Mickey
+PLUTO|Perro de Mickey
+SIMBA|León que será rey
+NALA|Amiga de Simba
+TIMON|Suricata de Hakuna Matata
+PUMBA|Jabalí amigo de Timón
+SCAR|Tío malvado de Simba
+ELSA|Reina de hielo
+ANNA|Hermana de Elsa
+OLAF|Muñeco de nieve que ama el verano
+ARIEL|La sirenita
+NEMO|Pez payaso perdido
+DORY|Pez que se olvida todo
+WOODY|Vaquero de Toy Story
+BUZZ|Hasta el infinito y más allá
+STITCH|Experimento 626
+LILO|Amiga de Stitch
+MOANA|Navega el océano
+MAUI|Semidiós amigo de Moana
+MULAN|Guerrera china
+JASMINE|Princesa de Agrabah
+ALADDIN|Tiene la lámpara
+GENIO|Concede tres deseos
+BELLA|Se enamora de la Bestia
+BESTIA|Príncipe bajo un hechizo
+CENICIENTA|Perdió un zapato de cristal
+AURORA|La bella durmiente
+DUMBO|Elefante que vuela
+BAMBI|Cervatillo del bosque
+PINOCHO|Le crece la nariz
+CASTILLO|Símbolo de los parques
+RAPUNZEL|Pelo larguísimo
+PASCAL|Camaleón de Rapunzel
+MIRABEL|Protagonista de Encanto
+COCO|Película del Día de Muertos
+MERIDA|Princesa arquera
+TIANA|Princesa que besa a una rana
+REMY|Rata cocinera
+GASTON|Cazador vanidoso
+URSULA|Bruja del mar
+JAFAR|Visir malvado de Agrabah
+HADA|La madrina de Cenicienta`),
+comida:[...'ASADO EMPANADA LECHE QUESO HUEVO ARROZ PASTA TOMATE PAPA CEBOLLA AJO LIMON NARANJA MANZANA BANANA FRUTILLA DURAZNO CAFE VINO HARINA AZUCAR ACEITE PIZZA FLAN TORTA HELADO CHOCLO ZAPALLO LECHUGA PALTA ACEITUNA SOPA SALSA CANELA PIMIENTA OREGANO PEREJIL CHORIZO MILANESA TOSTADA MEDIALUNA ALFAJOR MERMELADA YERBA MATE POSTRE MENU MOZO CENA OLLA SARTEN HORNO'.split(' ').map(w=>BYW[w]).filter(Boolean),...parseBank(`ÑOQUIS|Se comen el 29
+LOCRO|Guiso del 25 de mayo
+PROVOLETA|Queso a la parrilla
+CHIMICHURRI|Salsa verde del asado
+MOLLEJA|Achura crocante
+CHINCHULIN|Achura trenzada
+MATAMBRE|Se hace arrollado
+BIFE|Corte de carne a la plancha
+PUCHERO|Hervido con verduras
+TARTA|Masa con relleno al horno
+CANELONES|Pasta rellena enrollada
+GUISO|Comida de olla
+FAINA|Va arriba de la pizza
+CHURRO|Frito con dulce de leche
+BUDIN|Se corta en rodajas con el té
+CHIPA|Pancito de queso
+SANDWICH|Dos panes con relleno
+CEVICHE|Pescado marinado en limón
+TACO|Tortilla mexicana rellena
+SUSHI|Arroz y pescado crudo
+CURRY|Mezcla de especias de la India
+RISOTTO|Arroz cremoso italiano`)]};
+const THEMEDEF=[['clasico','Clásico','Palabras de todos los días','#ff5a1f'],['friends','Friends','La serie de los seis amigos','#6b4fbb'],['makeup','Maquillaje y skincare','Rutina, piel y make up','#d9467f'],['disney','Disney','Princesas, héroes y clásicos','#2a6fdb'],['comida','Comida','Cocina argentina y del mundo','#2f9e5b'],['harry','Harry Potter','Magia, casas y hechizos','#8a1c1c']];
+TH.harry=parseBank(`HARRY|El niño que vivió
+HERMIONE|La más estudiosa del trío
+RON|Amigo pelirrojo de Harry
+HAGRID|Guardabosques gigante
+DUMBLEDORE|Director de Hogwarts
+SNAPE|Profesor de Pociones
+VOLDEMORT|El que no debe ser nombrado
+DRACO|El Malfoy rival de Harry
+DOBBY|Elfo que quiere un calcetín
+HEDWIG|Lechuza blanca de Harry
+SIRIUS|Padrino de Harry
+LUPIN|Profesor hombre lobo
+GINNY|Hermana de Ron
+NEVILLE|Torpe y valiente de Gryffindor
+LUNA|Lovegood, la soñadora
+GRYFFINDOR|Casa del león
+SLYTHERIN|Casa de la serpiente
+HUFFLEPUFF|Casa del tejón
+RAVENCLAW|Casa del águila
+HOGWARTS|Colegio de magia
+VARITA|Herramienta del mago
+SNITCH|Pelotita dorada con alas
+QUIDDITCH|Deporte sobre escobas
+ESCOBA|Para volar
+MUGGLE|Persona sin magia
+POCION|Se prepara en un caldero
+CALDERO|Olla de las pociones
+LECHUZA|Lleva el correo
+PATRONUS|Protege de los dementores
+DEMENTOR|Guardia de Azkaban
+AZKABAN|Prisión de magos
+HORROCRUX|Guarda un pedazo de alma
+ANDEN|El nueve y tres cuartos
+CICATRIZ|Rayo en la frente de Harry
+ANTEOJOS|Los de Harry son redondos
+SOMBRERO|El seleccionador
+FENIX|Fawkes es uno
+DRAGON|Rival en la primera prueba del Torneo
+GRINGOTTS|Banco de los duendes
+WEASLEY|Familia pelirroja
+MALFOY|Familia de Draco
+BELLATRIX|Mortífaga de risa loca
+UMBRIDGE|Viste de rosa y castiga
+LUMOS|Hechizo para hacer luz
+ACCIO|Hechizo para atraer objetos
+HECHIZO|Encantamiento
+MAGO|Hace magia`);
+const thName=t=>(THEMEDEF.find(x=>x[0]===t)||THEMEDEF[0])[1];
+
 
 /* ---------- utilidades ---------- */
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -629,12 +860,14 @@ document.querySelectorAll('[data-kb="p"]').forEach(k=>k.innerHTML=kbHTML('p'));
 
 /* ---------- crucigrama y autodefinido ---------- */
 const PZ={};
-function newPuzzle(mode){
-  const auto=mode==='autodefinido';
-  const g=auto?genGrid(9,18,true,rngOf(Date.now())):genGrid(11,18,false,rngOf(Date.now()));
+function newPuzzle(mode,theme){
+  const auto=mode==='autodefinido';theme=theme||(PZ[mode]&&PZ[mode].theme)||'clasico';
+  const bank=TH[theme]||BANK;
+  const g=auto?genGrid(9,18,true,rngOf(Date.now()),bank):genGrid(11,18,false,rngOf(Date.now()),bank);
   const wa=g.cells.map(r=>r.map(()=>[-1,-1]));
   g.words.forEach(w=>w.cells.forEach(([y,x])=>wa[y][x][w.d]=w.id));
-  PZ[mode]={auto,g,wa,E:g.cells.map(r=>r.map(()=>'')),RV:new Set(),bad:new Set(),y:0,x:0,d:0,t0:Date.now(),done:false};
+  PZ[mode]={theme,auto,g,wa,E:g.cells.map(r=>r.map(()=>'')),RV:new Set(),bad:new Set(),y:0,x:0,d:0,t0:Date.now(),done:false};
+  setTh(mode,theme);
   const P=PZ[mode],w=g.words[0];P.y=w.cells[0][0];P.x=w.cells[0][1];P.d=w.d;
   $(auto?'#m-a':'#m-c').textContent=auto?'Tocá una casilla de pista para ver la definición completa.':'';
   renderPuzzle(mode);
@@ -697,11 +930,11 @@ function checkDone(mode){
   const P=PZ[mode];
   if(P.g.words.every(w=>w.cells.every(([y,x])=>P.E[y][x]===P.g.cells[y][x].ch))){
     P.done=true;const t=mmss(Date.now()-P.t0);addWin(mode);
-    modal('¡Completado!',`<p>${P.auto?'Autodefinido':'Crucigrama'} resuelto en ${t}${P.RV.size?` con ${P.RV.size} ${P.RV.size===1?'pista':'pistas'}`:' sin pistas'}.</p>`,[{t:'Inicio',fn:()=>go('home')},{t:'Otro',pri:1,fn:()=>newPuzzle(mode)}]);
+    modal('¡Completado!',`<p>${P.auto?'Autodefinido':'Crucigrama'} resuelto en ${t}${P.RV.size?` con ${P.RV.size} ${P.RV.size===1?'pista':'pistas'}`:' sin pistas'}.</p>`,[{t:'Inicio',fn:()=>go('home')},{t:'Otro',pri:1,fn:()=>newPuzzle(mode)},{t:'Cambiar tema',fn:()=>openPicker(mode)}]);
   }
 }
 function pzAct(mode,a){
-  const P=PZ[mode],sfx=P.auto?'a':'c',msg=$('#m-'+sfx);
+  const P=PZ[mode];if(!P)return;const sfx=P.auto?'a':'c',msg=$('#m-'+sfx);
   if(a==='new')return newPuzzle(mode);
   if(P.done)return;
   if(a==='check'){
@@ -747,13 +980,16 @@ const THEMES={
 };
 const HUES=[18,200,140,280,45,330,170,240];
 let S=null;
-function newSopa(){
+function newSopa(theme){
+  theme=theme||(S&&S.theme)||'clasico';
   const r=rngOf(Date.now()),N=10;
-  const names=Object.keys(THEMES),name=names[Math.floor(r()*names.length)];
+  const names=Object.keys(THEMES);let name,list;
+  if(theme==='clasico'){name=names[Math.floor(r()*names.length)];list=THEMES[name]}else{name=thName(theme);list=TH[theme].map(b=>b.w)}
+  setTh('sopa',theme);
   const G=Array.from({length:N},()=>Array(N).fill(''));
   const dirs=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
   const words=[];
-  for(const w of shuffle(THEMES[name],r)){
+  for(const w of shuffle(list,r)){
     if(words.length>=8)break;if(w.length>N||w.length<3)continue;
     for(let t=0;t<400;t++){
       const[dy,dx]=dirs[Math.floor(r()*dirs.length)],y=Math.floor(r()*N),x=Math.floor(r()*N);
@@ -768,7 +1004,7 @@ function newSopa(){
   const FILL='AAAAEEEEIIIOOOUURRRSSSNNLLTTCCDDMPBGVQZÑHF';
   for(const row of G)for(let x=0;x<N;x++)if(!row[x])row[x]=FILL[Math.floor(r()*FILL.length)];
   words.sort((a,b)=>a.w.localeCompare(b.w));
-  S={name,G,N,words,found:0,t0:Date.now(),drag:null,done:false};
+  S={theme,name,G,N,words,found:0,t0:Date.now(),drag:null,done:false};
   $('#m-s').textContent='Arrastrá el dedo sobre la palabra, en cualquier dirección.';
   renderSopa();
 }
@@ -798,20 +1034,24 @@ function paintSel(){
    const w=S.words.find(w=>w.f<0&&(w.w===str||[...w.w].reverse().join('')===str));
    if(w){w.f=S.found++;$('#m-s').textContent=`¡${w.w}! Te ${S.words.length-S.found===1?'falta 1':'faltan '+(S.words.length-S.found)}.`}
    renderSopa();
-   if(S.found===S.words.length){S.done=true;addWin('sopa');modal('¡Las encontraste todas!',`<p>${S.name}: ${S.words.length} palabras en ${mmss(Date.now()-S.t0)}.</p>`,[{t:'Inicio',fn:()=>go('home')},{t:'Otra sopa',pri:1,fn:newSopa}])}};
+   if(S.found===S.words.length){S.done=true;addWin('sopa');modal('¡Las encontraste todas!',`<p>${S.name}: ${S.words.length} palabras en ${mmss(Date.now()-S.t0)}.</p>`,[{t:'Inicio',fn:()=>go('home')},{t:'Otra sopa',pri:1,fn:()=>newSopa()}])}};
  sg.addEventListener('pointerup',end);sg.addEventListener('pointercancel',()=>{if(S){S.drag=null;paintSel()}});
  $('#v-sopa').addEventListener('click',e=>{if(e.target.closest('[data-act="snew"]'))newSopa()});}
 
 /* ---------- palabra del día ---------- */
-const FIVE=[...new Set(BANK.map(b=>b.w).filter(w=>w.length===5))];
-const ORDER=shuffle(FIVE,rngOf(20261127));
+const FIVES={},ORDERS={};
+THEMEDEF.forEach(([t],i)=>{FIVES[t]=[...new Set(TH[t].map(b=>b.w).filter(w=>w.length===5))];ORDERS[t]=shuffle(FIVES[t],rngOf(20261127+i*101))});
+const pkey=t=>'aj-p-'+(t==='clasico'?'':t+'-')+todayKey();
 const dayNum=()=>Math.round((new Date(todayKey()+'T12:00:00')-new Date('2026-01-01T12:00:00'))/864e5);
 let W=null;
 function evalRow(g,a){const res=Array(5).fill('n'),cnt={};for(let i=0;i<5;i++){if(g[i]===a[i])res[i]='v';else cnt[a[i]]=(cnt[a[i]]||0)+1}for(let i=0;i<5;i++)if(res[i]!=='v'&&cnt[g[i]]){res[i]='a';cnt[g[i]]--}return res}
-function newPalabra(practice){
-  const ans=practice?FIVE[Math.floor(Math.random()*FIVE.length)]:ORDER[((dayNum()%ORDER.length)+ORDER.length)%ORDER.length];
-  const sv=practice?null:load('aj-p-'+todayKey());
-  W={ans,practice,rows:sv&&sv.ans===ans?sv.rows:[],cur:'',done:false,win:false};
+function newPalabra(practice,theme){
+  theme=theme||(W&&W.theme)||'clasico';
+  const F=FIVES[theme],O=ORDERS[theme];
+  const ans=practice?F[Math.floor(Math.random()*F.length)]:O[((dayNum()%O.length)+O.length)%O.length];
+  const sv=practice?null:load(pkey(theme));
+  setTh('palabra',theme);
+  W={theme,ans,practice,rows:sv&&sv.ans===ans?sv.rows:[],cur:'',done:false,win:false};
   W.done=W.rows.length===6||W.rows.includes(ans);W.win=W.rows.includes(ans);
   $('#p-title').textContent=practice?'Palabra · práctica':'Palabra del día';
   $('#m-p').textContent=W.done?(W.win?'¡Ya la sacaste hoy! Volvé mañana por otra.':`Hoy era ${ans}. Volvé mañana.`):'';
@@ -829,7 +1069,7 @@ function renderPalabra(shake){
   $('[data-kb="w"]').innerHTML=kbHTML('w',col);
   $('#p-tools').hidden=!W.done;
 }
-function shareText(){return `Alumapp Juegos · Palabra ${W.practice?'(práctica)':todayKey()} ${W.win?W.rows.length:'X'}/6\n`+W.rows.map(g=>evalRow(g,W.ans).map(s=>({v:'🟩',a:'🟨',n:'⬜'})[s]).join('')).join('\n')}
+function shareText(){return `Alumapp Juegos · Palabra ${W.theme!=='clasico'?thName(W.theme)+' ':''}${W.practice?'(práctica)':todayKey()} ${W.win?W.rows.length:'X'}/6\n`+W.rows.map(g=>evalRow(g,W.ans).map(s=>({v:'🟩',a:'🟨',n:'⬜'})[s]).join('')).join('\n')}
 function pKey(k){
   if(!W||W.done)return;
   if(k==='BACK'){W.cur=W.cur.slice(0,-1);return renderPalabra()}
@@ -837,7 +1077,7 @@ function pKey(k){
     if(W.cur.length<5){$('#m-p').textContent='Faltan letras';return renderPalabra(true)}
     W.rows.push(W.cur);W.cur='';$('#m-p').textContent='';
     W.win=W.rows[W.rows.length-1]===W.ans;W.done=W.win||W.rows.length===6;
-    if(!W.practice)store('aj-p-'+todayKey(),{ans:W.ans,rows:W.rows});
+    if(!W.practice)store(pkey(W.theme),{ans:W.ans,rows:W.rows});
     renderPalabra();
     if(W.done){
       if(W.win)addWin('palabra');else renderHome();
@@ -856,6 +1096,27 @@ $('#v-palabra').addEventListener('click',e=>{
   if(a.dataset.act==='pshare')copyShare();if(a.dataset.act==='ppractice')newPalabra(true);
 });
 
+/* ---------- temas ---------- */
+const picking={};
+function setTh(v,t){const el=$('#v-'+v+' [data-thname]');if(el)el.textContent=t&&t!=='clasico'?'· '+thName(t):''}
+const GNAME={crucigrama:'el crucigrama',autodefinido:'el autodefinido',sopa:'la sopa de letras',palabra:'la palabra del día'};
+function openPicker(v){
+  const sec=$('#v-'+v);picking[v]=true;
+  sec.querySelector('.wrap').hidden=true;const kb=sec.querySelector('.kb');if(kb)kb.hidden=true;
+  const pk=sec.querySelector('[data-pick]');pk.hidden=false;
+  pk.innerHTML=`<h3>Elegí un tema</h3><p>Las palabras de ${GNAME[v]} van a salir de este tema.</p>`+THEMEDEF.map(([id,n,d,c])=>`<button class="th" data-theme="${id}"><span class="sw" style="background:${c}">${n[0]}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
+  window.scrollTo(0,0);
+}
+function startTheme(v,t){
+  const sec=$('#v-'+v);picking[v]=false;
+  sec.querySelector('[data-pick]').hidden=true;sec.querySelector('.wrap').hidden=false;const kb=sec.querySelector('.kb');if(kb)kb.hidden=false;
+  if(v==='sopa')newSopa(t);else if(v==='palabra')newPalabra(false,t);else newPuzzle(v,t);
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-theme]');if(t)return startTheme(t.closest('.view').id.slice(2),t.dataset.theme);
+  const o=e.target.closest('[data-pickopen]');if(o)openPicker(o.closest('.view').id.slice(2));
+});
+
 /* ---------- navegación ---------- */
 const VIEWS=['home','crucigrama','autodefinido','sopa','palabra'];
 let cur='home';
@@ -863,16 +1124,16 @@ function go(v){if(location.hash!=='#'+v&&!(v==='home'&&!location.hash))location.
 function show(v){
   if(!VIEWS.includes(v))v='home';cur=v;
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
-  if((v==='crucigrama'||v==='autodefinido')&&!PZ[v])newPuzzle(v);
-  if(v==='sopa'&&!S)newSopa();
-  if(v==='palabra'&&(!W||W.practice&&W.done))newPalabra(false);
+  if((v==='crucigrama'||v==='autodefinido')&&!PZ[v])openPicker(v);
+  if(v==='sopa'&&!S)openPicker(v);
+  if(v==='palabra'&&!W)openPicker(v);
   if(v==='home')renderHome();
   window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'home'));
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||!$('#mdl').hidden)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||!$('#mdl').hidden||picking[cur])return;
   let k=e.key.length===1?e.key.toUpperCase():e.key;
   if(k==='Backspace')k='BACK';else if(k==='Enter')k='ENTER';else if(k===' ')k='TOGGLE';
   if(cur==='palabra'){pKey(k);e.preventDefault()}
@@ -885,7 +1146,7 @@ document.addEventListener('keydown',e=>{
     pzKey(cur,k);if(k==='TOGGLE'||k==='BACK')e.preventDefault();
   }
 });
-setInterval(()=>{const t=cur==='sopa'&&S?(S.done?null:S.t0):PZ[cur]&&!PZ[cur].done?PZ[cur].t0:null;const el=$('#v-'+cur+' [data-timer]');if(el&&t)el.textContent=mmss(Date.now()-t)},1000);
+setInterval(()=>{if(picking[cur])return;const t=cur==='sopa'&&S?(S.done?null:S.t0):PZ[cur]&&!PZ[cur].done?PZ[cur].t0:null;const el=$('#v-'+cur+' [data-timer]');if(el&&t)el.textContent=mmss(Date.now()-t)},1000);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(PZ[cur])renderPuzzle(cur)},150)});
 show(location.hash.slice(1)||'home');
 }
