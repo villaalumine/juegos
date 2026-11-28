@@ -62,6 +62,18 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 .th b{display:block;font-size:17px;line-height:1.25}.th small{display:block;color:var(--mut);font-size:14px}
 .tbtn{border:0;background:var(--or2);color:var(--or);border-radius:99px;padding:0 14px;font-weight:600;font-size:14px;min-height:36px;white-space:nowrap}
 .top h2{line-height:1.15}.top h2 small{font-weight:500;color:var(--mut);font-size:15px;white-space:nowrap}
+.sw{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;flex:none}
+.who{width:100%;max-width:560px;margin:0 auto;padding:24px 16px 40px;display:grid;gap:10px}
+.prow{display:flex;gap:8px}
+.pf{flex:1;display:flex;align-items:center;gap:14px;background:var(--soft);border:0;border-radius:14px;padding:12px 14px;min-height:68px;text-align:left;font-weight:600;font-size:19px}
+.pf:hover{outline:2px solid var(--or)}.pf:focus-visible{outline:3px solid var(--or)}
+.del{border:0;background:var(--soft);border-radius:14px;width:60px;color:var(--bad);font-size:20px}
+.newp{display:flex;gap:8px;margin-top:6px}
+.newp input{flex:1;font:inherit;font-size:16px;padding:0 14px;border-radius:12px;border:2px solid light-dark(#e4dbd3,#3a302a);background:var(--bg);color:var(--ink);min-height:52px}
+.newp input:focus{outline:none;border-color:var(--or)}
+.newp button{border:0;background:var(--or);color:#fff;border-radius:12px;padding:0 18px;font-weight:600;min-height:52px}
+.lnk{border:0;background:none;color:var(--mut);text-decoration:underline;min-height:44px;font-size:15px}
+.swb{margin-left:auto;border:0;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:0 14px;min-height:38px;font-weight:500;font-size:15px}
 .msg{min-height:22px;font-size:15px;color:var(--mut);text-align:center}
 /* grillas */
 .grid{display:grid;gap:0;margin:0 auto;border:2px solid var(--line);background:var(--line);width:max-content;touch-action:manipulation;user-select:none}
@@ -132,7 +144,7 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 <section class="view" id="v-home">
   <header class="hero"><div class="hin">
     <div>
-      <div class="brand"><span class="logo">A</span>Alumapp Juegos</div>
+      <div class="brand"><span class="logo">A</span>Alumapp Juegos<button class="swb" data-switch id="swb"></button></div>
       <h1>Juegos de palabras para todos los días</h1>
       <p>Crucigramas, autodefinidos, sopas de letras y la palabra del día. Gratis y en castellano.</p>
       <div class="streak" id="streak">Jugá hoy y empezá tu racha</div>
@@ -158,6 +170,14 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
     </button>
   </main>
   <footer>Alumapp · alumapp.com.ar</footer>
+</section>
+
+<section class="view" id="v-who" hidden>
+  <header class="hero"><div class="hin" style="grid-template-columns:minmax(0,1fr)">
+    <div><div class="brand"><span class="logo">A</span>Alumapp Juegos</div>
+    <h1>¿Quién juega?</h1><p>Cada jugador tiene sus juegos guardados y su propia racha.</p></div>
+  </div></header>
+  <main class="who" id="who"></main>
 </section>
 
 <section class="view" id="v-crucigrama" hidden>
@@ -819,8 +839,15 @@ const thName=t=>(THEMEDEF.find(x=>x[0]===t)||THEMEDEF[0])[1];
 
 
 /* ---------- utilidades ---------- */
-const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ME=null;
+const gget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const gset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const getProfiles=()=>gget('aj-profiles')||[];
+const pk=k=>'aj:'+ME+':'+k;
+const load=k=>ME?gget(pk(k)):null;
+const store=(k,v)=>{if(!ME)return;gset(pk(k),v);gset('aj-me',{id:ME,ts:Date.now()})};
+const del=k=>{try{localStorage.removeItem(pk(k))}catch(e){}};
+{const m=gget('aj-me');if(m&&Date.now()-m.ts<20*60e3&&getProfiles().some(p=>p.id===m.id))ME=m.id}
 const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayKey=()=>keyOf(new Date());
 const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -840,6 +867,7 @@ function modal(title,body,btns){
 
 /* ---------- inicio ---------- */
 function renderHome(){
+  const me=getProfiles().find(p=>p.id===ME);$('#swb').textContent=me?me.n+' · cambiar':'';
   const s=load('aj-stats');
   const y=new Date();y.setDate(y.getDate()-1);
   const vivo=s&&(s.dia===todayKey()||s.dia===keyOf(y));
@@ -1102,13 +1130,13 @@ $('#v-palabra').addEventListener('click',e=>{
 });
 
 /* ---------- guardado ---------- */
-function savePz(mode){const P=PZ[mode];if(!P)return;if(P.done){try{localStorage.removeItem('aj-s-'+mode)}catch(e){}return}
+function savePz(mode){const P=PZ[mode];if(!P)return;if(P.done){del('aj-s-'+mode);return}
   store('aj-s-'+mode,{theme:P.theme,g:P.g,E:P.E,RV:[...P.RV],el:Date.now()-P.t0,y:P.y,x:P.x,d:P.d})}
 function restorePz(mode){const sv=load('aj-s-'+mode);if(!sv||!sv.g||!sv.g.words)return false;
   const g=sv.g,wa=g.cells.map(r=>r.map(()=>[-1,-1]));g.words.forEach(w=>w.cells.forEach(([y,x])=>wa[y][x][w.d]=w.id));
   PZ[mode]={theme:sv.theme||'clasico',auto:mode==='autodefinido',g,wa,E:sv.E,RV:new Set(sv.RV||[]),bad:new Set(),y:sv.y,x:sv.x,d:sv.d,t0:Date.now()-(sv.el||0),done:false};
   setTh(mode,PZ[mode].theme);$(mode==='autodefinido'?'#m-a':'#m-c').textContent='Seguís donde lo dejaste.';return true}
-function saveSopa(){if(!S)return;if(S.done){try{localStorage.removeItem('aj-s-sopa')}catch(e){}return}
+function saveSopa(){if(!S)return;if(S.done){del('aj-s-sopa');return}
   store('aj-s-sopa',{theme:S.theme,name:S.name,G:S.G,N:S.N,words:S.words,found:S.found,el:Date.now()-S.t0})}
 function restoreSopa(){const sv=load('aj-s-sopa');if(!sv||!sv.G)return false;
   S={theme:sv.theme||'clasico',name:sv.name,G:sv.G,N:sv.N,words:sv.words,found:sv.found,t0:Date.now()-(sv.el||0),drag:null,done:false};
@@ -1145,11 +1173,50 @@ document.addEventListener('click',e=>{
     if(PZ[v])renderPuzzle(v);else if(v==='sopa')renderSopa();else renderPalabra()}
 });
 
+/* ---------- jugadores ---------- */
+const PCOL=['#ff5a1f','#6b4fbb','#d9467f','#2a6fdb','#2f9e5b','#8a1c1c','#1d1916'];
+let whoEdit=false;
+function renderWho(){
+  const ps=getProfiles();
+  $('#who').innerHTML=ps.map(p=>`<div class="prow"><button class="pf" data-me="${esc(p.id)}"><span class="sw" style="background:${esc(p.c)}">${esc(p.n[0].toUpperCase())}</span>${esc(p.n)}</button>${whoEdit?`<button class="del" data-delp="${esc(p.id)}" aria-label="Borrar a ${esc(p.n)}">✕</button>`:''}</div>`).join('')+
+   `<form class="newp" id="newp"><input id="pname" maxlength="16" autocomplete="off" placeholder="${ps.length?'Nombre de otro jugador':'¿Cómo te llamás?'}" aria-label="Nombre del jugador"><button type="submit">${ps.length?'Agregar':'Empezar'}</button></form>`+
+   (ps.length?`<button class="lnk" data-editp>${whoEdit?'Listo':'Editar jugadores'}</button>`:'');
+}
+function pickMe(id){
+  ME=id;gset('aj-me',{id,ts:Date.now()});
+  for(const k in PZ)delete PZ[k];S=null;W=null;for(const k in picking)picking[k]=false;
+  document.querySelectorAll('[data-pick]').forEach(e=>e.hidden=true);
+  document.querySelectorAll('.view .wrap,.view .kb').forEach(e=>e.hidden=false);
+  show(location.hash.slice(1)||'home');
+}
+$('#v-who').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('#pname').value.trim().replace(/\s+/g,' ');if(!n)return $('#pname').focus();
+  const ps=getProfiles();
+  if(ps.some(p=>p.n.toLowerCase()===n.toLowerCase())){$('#pname').value='';$('#pname').placeholder='Ya hay un jugador con ese nombre';return}
+  const id=Date.now().toString(36);ps.push({id,n,c:PCOL[ps.length%PCOL.length]});gset('aj-profiles',ps);
+  if(ps.length===1){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^aj-(stats|s-|p-)/.test(k))localStorage.setItem('aj:'+id+':'+k,localStorage.getItem(k))}}catch(_){}}
+  pickMe(id);
+});
+$('#v-who').addEventListener('click',e=>{
+  const m=e.target.closest('[data-me]');if(m)return pickMe(m.dataset.me);
+  if(e.target.closest('[data-editp]')){whoEdit=!whoEdit;return renderWho()}
+  const d=e.target.closest('[data-delp]');
+  if(d){const id=d.dataset.delp,p=getProfiles().find(x=>x.id===id);if(!p)return;
+    modal('¿Borrar a '+esc(p.n)+'?','<p>Se borran sus juegos guardados y su racha. No se puede deshacer.</p>',[{t:'Cancelar'},{t:'Borrar',pri:1,fn:()=>{
+      gset('aj-profiles',getProfiles().filter(x=>x.id!==id));
+      try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('aj:'+id+':'))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(_){}
+      if(!getProfiles().length)whoEdit=false;renderWho()}}])}
+});
+$('#v-home').addEventListener('click',e=>{if(e.target.closest('[data-switch]')){e.stopPropagation();ME=null;try{localStorage.removeItem('aj-me')}catch(_){}whoEdit=false;showWho()}});
+function showWho(){cur='who';VIEWS.forEach(x=>$('#v-'+x).hidden=true);$('#v-who').hidden=false;renderWho();window.scrollTo(0,0)}
+
 /* ---------- navegación ---------- */
 const VIEWS=['home','crucigrama','autodefinido','sopa','palabra'];
 let cur='home';
 function go(v){if(location.hash!=='#'+v&&!(v==='home'&&!location.hash))location.hash=v==='home'?'':v;else show(v)}
 function show(v){
+  if(!ME||!getProfiles().some(p=>p.id===ME))return showWho();
+  $('#v-who').hidden=true;
   if(!VIEWS.includes(v))v='home';cur=v;
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   const unpick=x=>{const sec=$('#v-'+x);picking[x]=false;sec.querySelector('[data-pick]').hidden=true;sec.querySelector('.wrap').hidden=false;const kb=sec.querySelector('.kb');if(kb)kb.hidden=false};
