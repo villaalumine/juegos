@@ -61,7 +61,7 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 .th .sw{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;flex:none}
 .th b{display:block;font-size:17px;line-height:1.25}.th small{display:block;color:var(--mut);font-size:14px}
 .tbtn{border:0;background:var(--or2);color:var(--or);border-radius:99px;padding:0 14px;font-weight:600;font-size:14px;min-height:36px;white-space:nowrap}
-.top h2 small{font-weight:500;color:var(--mut);font-size:15px}
+.top h2{line-height:1.15}.top h2 small{font-weight:500;color:var(--mut);font-size:15px;white-space:nowrap}
 .msg{min-height:22px;font-size:15px;color:var(--mut);text-align:center}
 /* grillas */
 .grid{display:grid;gap:0;margin:0 auto;border:2px solid var(--line);background:var(--line);width:max-content;touch-action:manipulation;user-select:none}
@@ -84,7 +84,7 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
 .c.k u.d{bottom:-2px;left:50%;transform:translateX(-50%)}
 .c.k span.on{background:var(--or);color:#fff}.c.k span.on u{color:#fff}
 .bar{display:flex;align-items:center;gap:6px;background:var(--or2);border-radius:12px;padding:4px}
-.bar p{flex:1;margin:0;font-size:16px;line-height:1.3;padding:6px 4px;min-height:48px;display:flex;align-items:center}
+.bar p{flex:1;margin:0;font-size:16px;line-height:1.3;padding:6px 4px;min-height:48px;align-content:center}
 .bar p b{color:var(--or);margin-right:8px;white-space:nowrap}
 .bar button{border:0;background:none;min-width:40px;min-height:44px;font-size:24px;color:var(--or)}
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;font-size:15px}
@@ -1104,7 +1104,7 @@ function openPicker(v){
   const sec=$('#v-'+v);picking[v]=true;
   sec.querySelector('.wrap').hidden=true;const kb=sec.querySelector('.kb');if(kb)kb.hidden=true;
   const pk=sec.querySelector('[data-pick]');pk.hidden=false;
-  pk.innerHTML=`<h3>Elegí un tema</h3><p>Las palabras de ${GNAME[v]} van a salir de este tema.</p>`+THEMEDEF.map(([id,n,d,c])=>`<button class="th" data-theme="${id}"><span class="sw" style="background:${c}">${n[0]}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
+  pk.innerHTML=`<h3>Elegí un tema</h3><p>Las palabras de ${GNAME[v]} van a salir del tema que elijas.</p>`+THEMEDEF.map(([id,n,d,c])=>`<button class="th" data-theme="${id}"><span class="sw" style="background:${c}">${n[0]}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
   window.scrollTo(0,0);
 }
 function startTheme(v,t){
