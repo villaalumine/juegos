@@ -142,19 +142,19 @@ footer{margin-top:auto;padding:18px;text-align:center;color:var(--mut);font-size
   <main class="games">
     <button class="card" data-go="crucigrama">
       <svg viewBox="0 0 58 58"><rect width="58" height="58" rx="12" fill="#ff5a1f"/><g fill="#fff"><rect x="9" y="9" width="12" height="12"/><rect x="23" y="9" width="12" height="12"/><rect x="37" y="9" width="12" height="12"/><rect x="23" y="23" width="12" height="12"/><rect x="9" y="37" width="12" height="12"/><rect x="23" y="37" width="12" height="12"/><rect x="37" y="37" width="12" height="12"/></g></svg>
-      <div><h2>Crucigrama</h2><p>Definiciones horizontales y verticales.</p><span class="tag">Uno nuevo cada vez</span></div>
+      <div><h2>Crucigrama</h2><p>Definiciones horizontales y verticales.</p><span class="tag" id="tag-crucigrama">Uno nuevo cada vez</span></div>
     </button>
     <button class="card" data-go="autodefinido">
       <svg viewBox="0 0 58 58"><rect width="58" height="58" rx="12" fill="#1d1916"/><rect x="9" y="9" width="19" height="19" fill="#ffe3d3"/><path d="M31 18.5h10m-3-3 3 3-3 3M18.5 31v10m-3-3 3 3 3-3" stroke="#ff5a1f" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="30" y="30" width="19" height="19" fill="#fff"/></svg>
-      <div><h2>Autodefinido</h2><p>Las pistas están dentro de la grilla.</p><span class="tag">Uno nuevo cada vez</span></div>
+      <div><h2>Autodefinido</h2><p>Las pistas están dentro de la grilla.</p><span class="tag" id="tag-autodefinido">Uno nuevo cada vez</span></div>
     </button>
     <button class="card" data-go="sopa">
       <svg viewBox="0 0 58 58"><rect width="58" height="58" rx="12" fill="#ffe3d3"/><rect x="8" y="22" width="42" height="14" rx="7" fill="#ff5a1f"/><g font-family="Rubik,sans-serif" font-weight="700" font-size="11" text-anchor="middle" fill="#1d1916"><text x="15" y="17">M</text><text x="29" y="17">A</text><text x="43" y="17">R</text><text x="15" y="33" fill="#fff">S</text><text x="29" y="33" fill="#fff">O</text><text x="43" y="33" fill="#fff">L</text><text x="15" y="49">P</text><text x="29" y="49">E</text><text x="43" y="49">Z</text></g></svg>
-      <div><h2>Sopa de letras</h2><p>Encontrá las palabras del tema arrastrando el dedo.</p><span class="tag">Temas variados</span></div>
+      <div><h2>Sopa de letras</h2><p>Encontrá las palabras del tema arrastrando el dedo.</p><span class="tag" id="tag-sopa">Temas variados</span></div>
     </button>
     <button class="card" data-go="palabra">
       <svg viewBox="0 0 58 58"><rect width="58" height="58" rx="12" fill="#f4efea"/><rect x="6" y="22" width="14" height="14" rx="3" fill="#2f9e5b"/><rect x="22" y="22" width="14" height="14" rx="3" fill="#e6b422"/><rect x="38" y="22" width="14" height="14" rx="3" fill="#9b9089"/></svg>
-      <div><h2>Palabra del día</h2><p>Adiviná la palabra de 5 letras en 6 intentos.</p><span class="tag" id="ptag">Una por día, igual para todos</span></div>
+      <div><h2>Palabra del día</h2><p>Adiviná la palabra de 5 letras en 6 intentos.</p><span class="tag" id="tag-palabra">Una por día, igual para todos</span></div>
     </button>
   </main>
   <footer>Alumapp · alumapp.com.ar</footer>
@@ -845,7 +845,9 @@ function renderHome(){
   const vivo=s&&(s.dia===todayKey()||s.dia===keyOf(y));
   $('#streak').textContent=vivo?`Racha: ${s.racha} ${s.racha===1?'día':'días'} seguidos`:'Jugá hoy y empezá tu racha';
   const p=load('aj-p-'+todayKey());
-  $('#ptag').textContent=p&&p.done?'Ya jugaste la de hoy · volvé mañana':'Una por día, igual para todos';
+  const tags={crucigrama:'Uno nuevo cada vez',autodefinido:'Uno nuevo cada vez',sopa:'Temas variados',palabra:'Una por día por tema'};
+  for(const v in tags){const sv=load('aj-s-'+v);const el=$('#tag-'+v);
+    el.textContent=sv&&!sv.done&&(v!=='palabra'||sv.practice)?'Tenés uno empezado'+(sv.theme&&sv.theme!=='clasico'?' de '+thName(sv.theme):'')+' · seguilo':tags[v]}
 }
 {const T=[[3,'PALABRAS',0],[0,'JUGAR',1]];const g=Array.from({length:5},()=>Array(8).fill(''));
  [...'PALABRAS'].forEach((c,i)=>g[3][i]=[c,0]);[...'JUGAR'].forEach((c,i)=>g[i][6]=[c,1]);
@@ -889,6 +891,7 @@ function renderPuzzle(mode){
     if(c.k)return `<div class="c k">${c.q.map(q=>`<span data-id="${q.id}" class="${q.id===w.id?'on':''}"><em>${esc(g.words[q.id].clue)}</em><u class="${q.d?'d':'a'}">${q.d?'▼':'▶'}</u></span>`).join('')}</div>`;
     return '<div class="c x"></div>';
   }).join('')).join('');
+  savePz(mode);
   $('#bar-'+sfx).innerHTML=`<b>${P.auto?'':w.num+' '}${w.d?'Vertical':'Horizontal'}</b>${esc(w.clue)}`;
   if(!P.auto){
     const done=x=>x.cells.every(([a,b])=>P.E[a][b]===g.cells[a][b].ch);
@@ -929,7 +932,7 @@ function advance(mode,w,i){
 function checkDone(mode){
   const P=PZ[mode];
   if(P.g.words.every(w=>w.cells.every(([y,x])=>P.E[y][x]===P.g.cells[y][x].ch))){
-    P.done=true;const t=mmss(Date.now()-P.t0);addWin(mode);
+    P.done=true;savePz(mode);const t=mmss(Date.now()-P.t0);addWin(mode);
     modal('¡Completado!',`<p>${P.auto?'Autodefinido':'Crucigrama'} resuelto en ${t}${P.RV.size?` con ${P.RV.size} ${P.RV.size===1?'pista':'pistas'}`:' sin pistas'}.</p>`,[{t:'Inicio',fn:()=>go('home')},{t:'Otro',pri:1,fn:()=>newPuzzle(mode)},{t:'Cambiar tema',fn:()=>openPicker(mode)}]);
   }
 }
@@ -1009,6 +1012,7 @@ function newSopa(theme){
   renderSopa();
 }
 function renderSopa(){
+  saveSopa();
   $('#s-theme').textContent=S.name;
   $('#s-words').innerHTML=S.words.map(w=>`<span class="${w.f>=0?'ok':''}">${w.w}</span>`).join('');
   const col={};S.words.forEach(w=>{if(w.f>=0)w.cells.forEach(c=>col[c.join(',')]=HUES[w.f%HUES.length])});
@@ -1034,7 +1038,7 @@ function paintSel(){
    const w=S.words.find(w=>w.f<0&&(w.w===str||[...w.w].reverse().join('')===str));
    if(w){w.f=S.found++;$('#m-s').textContent=`¡${w.w}! Te ${S.words.length-S.found===1?'falta 1':'faltan '+(S.words.length-S.found)}.`}
    renderSopa();
-   if(S.found===S.words.length){S.done=true;addWin('sopa');modal('¡Las encontraste todas!',`<p>${S.name}: ${S.words.length} palabras en ${mmss(Date.now()-S.t0)}.</p>`,[{t:'Inicio',fn:()=>go('home')},{t:'Otra sopa',pri:1,fn:()=>newSopa()}])}};
+   if(S.found===S.words.length){S.done=true;saveSopa();addWin('sopa');modal('¡Las encontraste todas!',`<p>${S.name}: ${S.words.length} palabras en ${mmss(Date.now()-S.t0)}.</p>`,[{t:'Inicio',fn:()=>go('home')},{t:'Otra sopa',pri:1,fn:()=>newSopa()}])}};
  sg.addEventListener('pointerup',end);sg.addEventListener('pointercancel',()=>{if(S){S.drag=null;paintSel()}});
  $('#v-sopa').addEventListener('click',e=>{if(e.target.closest('[data-act="snew"]'))newSopa()});}
 
@@ -1068,6 +1072,7 @@ function renderPalabra(shake){
   W.rows.forEach(g=>evalRow(g,W.ans).forEach((s,i)=>{if(!col[g[i]]||rank[s]>rank[col[g[i]]])col[g[i]]=s}));
   $('[data-kb="w"]').innerHTML=kbHTML('w',col);
   $('#p-tools').hidden=!W.done;
+  savePal();
 }
 function shareText(){return `Alumapp Juegos · Palabra ${W.theme!=='clasico'?thName(W.theme)+' ':''}${W.practice?'(práctica)':todayKey()} ${W.win?W.rows.length:'X'}/6\n`+W.rows.map(g=>evalRow(g,W.ans).map(s=>({v:'🟩',a:'🟨',n:'⬜'})[s]).join('')).join('\n')}
 function pKey(k){
@@ -1096,6 +1101,25 @@ $('#v-palabra').addEventListener('click',e=>{
   if(a.dataset.act==='pshare')copyShare();if(a.dataset.act==='ppractice')newPalabra(true);
 });
 
+/* ---------- guardado ---------- */
+function savePz(mode){const P=PZ[mode];if(!P)return;if(P.done){try{localStorage.removeItem('aj-s-'+mode)}catch(e){}return}
+  store('aj-s-'+mode,{theme:P.theme,g:P.g,E:P.E,RV:[...P.RV],el:Date.now()-P.t0,y:P.y,x:P.x,d:P.d})}
+function restorePz(mode){const sv=load('aj-s-'+mode);if(!sv||!sv.g||!sv.g.words)return false;
+  const g=sv.g,wa=g.cells.map(r=>r.map(()=>[-1,-1]));g.words.forEach(w=>w.cells.forEach(([y,x])=>wa[y][x][w.d]=w.id));
+  PZ[mode]={theme:sv.theme||'clasico',auto:mode==='autodefinido',g,wa,E:sv.E,RV:new Set(sv.RV||[]),bad:new Set(),y:sv.y,x:sv.x,d:sv.d,t0:Date.now()-(sv.el||0),done:false};
+  setTh(mode,PZ[mode].theme);$(mode==='autodefinido'?'#m-a':'#m-c').textContent='Seguís donde lo dejaste.';return true}
+function saveSopa(){if(!S)return;if(S.done){try{localStorage.removeItem('aj-s-sopa')}catch(e){}return}
+  store('aj-s-sopa',{theme:S.theme,name:S.name,G:S.G,N:S.N,words:S.words,found:S.found,el:Date.now()-S.t0})}
+function restoreSopa(){const sv=load('aj-s-sopa');if(!sv||!sv.G)return false;
+  S={theme:sv.theme||'clasico',name:sv.name,G:sv.G,N:sv.N,words:sv.words,found:sv.found,t0:Date.now()-(sv.el||0),drag:null,done:false};
+  setTh('sopa',S.theme);$('#m-s').textContent='Seguís donde la dejaste.';return true}
+function savePal(){if(W)store('aj-s-palabra',{theme:W.theme,practice:W.practice,ans:W.ans,rows:W.rows,done:W.done})}
+function restorePal(){const sv=load('aj-s-palabra');if(!sv||!FIVES[sv.theme])return false;
+  if(sv.practice&&!sv.done){setTh('palabra',sv.theme);W={theme:sv.theme,ans:sv.ans,practice:true,rows:sv.rows||[],cur:'',done:false,win:false};$('#p-title').textContent='Palabra · práctica';$('#m-p').textContent='Seguís donde la dejaste.';renderPalabra();return true}
+  newPalabra(false,sv.theme);return true}
+window.addEventListener('pagehide',()=>{if(PZ.crucigrama)savePz('crucigrama');if(PZ.autodefinido)savePz('autodefinido');saveSopa()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(PZ.crucigrama)savePz('crucigrama');if(PZ.autodefinido)savePz('autodefinido');saveSopa()}});
+
 /* ---------- temas ---------- */
 const picking={};
 function setTh(v,t){const el=$('#v-'+v+' [data-thname]');if(el)el.textContent=t&&t!=='clasico'?'· '+thName(t):''}
@@ -1104,7 +1128,9 @@ function openPicker(v){
   const sec=$('#v-'+v);picking[v]=true;
   sec.querySelector('.wrap').hidden=true;const kb=sec.querySelector('.kb');if(kb)kb.hidden=true;
   const pk=sec.querySelector('[data-pick]');pk.hidden=false;
-  pk.innerHTML=`<h3>Elegí un tema</h3><p>Las palabras de ${GNAME[v]} van a salir del tema que elijas.</p>`+THEMEDEF.map(([id,n,d,c])=>`<button class="th" data-theme="${id}"><span class="sw" style="background:${c}">${n[0]}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
+  const g=v==='sopa'?S:v==='palabra'?W:PZ[v];
+  const cont=g&&!g.done?`<button class="th" data-cont><span class="sw" style="background:#1d1916">↩</span><span><b>Seguir con el que estabas</b><small>${esc(thName(g.theme))} · lo dejaste a medias</small></span></button>`:'';
+  pk.innerHTML=`<h3>Elegí un tema</h3><p>Las palabras de ${GNAME[v]} van a salir del tema que elijas.</p>`+cont+THEMEDEF.map(([id,n,d,c])=>`<button class="th" data-theme="${id}"><span class="sw" style="background:${c}">${n[0]}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('');
   window.scrollTo(0,0);
 }
 function startTheme(v,t){
@@ -1114,7 +1140,9 @@ function startTheme(v,t){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-theme]');if(t)return startTheme(t.closest('.view').id.slice(2),t.dataset.theme);
-  const o=e.target.closest('[data-pickopen]');if(o)openPicker(o.closest('.view').id.slice(2));
+  const o=e.target.closest('[data-pickopen]');if(o)return openPicker(o.closest('.view').id.slice(2));
+  const c=e.target.closest('[data-cont]');if(c){const v=c.closest('.view').id.slice(2),sec=$('#v-'+v);picking[v]=false;sec.querySelector('[data-pick]').hidden=true;sec.querySelector('.wrap').hidden=false;const kb=sec.querySelector('.kb');if(kb)kb.hidden=false;
+    if(PZ[v])renderPuzzle(v);else if(v==='sopa')renderSopa();else renderPalabra()}
 });
 
 /* ---------- navegación ---------- */
@@ -1124,9 +1152,10 @@ function go(v){if(location.hash!=='#'+v&&!(v==='home'&&!location.hash))location.
 function show(v){
   if(!VIEWS.includes(v))v='home';cur=v;
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
-  if((v==='crucigrama'||v==='autodefinido')&&!PZ[v])openPicker(v);
-  if(v==='sopa'&&!S)openPicker(v);
-  if(v==='palabra'&&!W)openPicker(v);
+  const unpick=x=>{const sec=$('#v-'+x);picking[x]=false;sec.querySelector('[data-pick]').hidden=true;sec.querySelector('.wrap').hidden=false;const kb=sec.querySelector('.kb');if(kb)kb.hidden=false};
+  if((v==='crucigrama'||v==='autodefinido')&&!PZ[v]){if(restorePz(v)){unpick(v);renderPuzzle(v)}else openPicker(v)}
+  if(v==='sopa'&&!S){if(restoreSopa()){unpick(v);renderSopa()}else openPicker(v)}
+  if(v==='palabra'&&!W){if(restorePal())unpick(v);else openPicker(v)}
   if(v==='home')renderHome();
   window.scrollTo(0,0);
 }
